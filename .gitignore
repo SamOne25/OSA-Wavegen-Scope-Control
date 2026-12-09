@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.spyproject/
+.vscode/
+.idea/
+
+# local data
+settings.json
+logs/
+measurements/
