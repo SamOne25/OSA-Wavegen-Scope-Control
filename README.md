@@ -26,6 +26,70 @@ It was written for the practical part of my master's thesis (EAH Jena) at the Po
 
 All commands and answers of the devices are shown in an event log (Settings tab) and also written to `logs/eventlog_YYYYMMDD.txt`.
 
+## How it works
+
+### 1. Talking to the devices
+
+All three devices are connected over Ethernet and addressed with **PyVISA** using SCPI commands. Their IP addresses are set in the Settings tab, which builds the VISA addresses from them (e.g. `TCPIP0::<ip>::inst0::INSTR`). Each device has its own controller class in `devices.py`:
+
+- **`OSAController`** sets center wavelength, span, resolution, video bandwidth (integration), number of points, smoothing, reference level and level offset (`CNT`, `SPN`, `RES`, `VBW`, `MPT`, ...). It starts a sweep with `SSI` and waits for it with `*OPC?`. Then it reads the wavelength range with `DCA?` and the trace in dBm with `DMA?`.
+- **`WavegenController`** sets frequency, pulse width, amplitude (Vpp) and offset on channel 1 of the function generator (`SOUR1:FREQ`, `SOUR1:PULS:WIDT`, ...). In the setup, the generator clocks the pulse driver, so its frequency sets the pulse repetition rate.
+- **`ScopeController`** reads the waveforms of the selected channels as a binary block (`CURVe?`) and converts them to volts using `WFMPRE:YMULT/YZERO/YOFF`. The time axis comes from `WFMPRE:XINCR`.
+
+Every value that is set is read back right away and compared with the set value (`write_and_query`). If they don't match, the measurement stops with an error. Each controller uses a lock, so the measurement thread and the GUI never talk to a device at the same time. Every command and every answer is written to a log queue, which the Settings tab shows as the event log and also saves to `logs/`.
+
+### 2. One sweep
+
+The measurement runs in a background thread, so the GUI stays usable. For every entry of the measurement, the program does the following:
+
+1. **Set the parameters.** For a FreqScan, it sets the generator frequency. For a ParamScan, it applies the whole table row (e.g. frequency, pulse width, center wavelength, span). Values without remote control, like the lab power supply voltage, are asked for in a popup, and the thread waits until you click OK. After that, the setup gets 0.2 s to settle.
+2. **Run the OSA sweep.** The program sends `*CLS`, `SSI` and `*OPC?`, which waits until the sweep is finished.
+3. **Read the scope.** It reads the traces of all active channels.
+4. **Read the spectrum.** It gets the wavelength axis and the power in dBm, and calculates the power in mW.
+5. **Find the peak (FreqScan/ParamScan only).** It takes the maximum of the spectrum (frequency, peak power, peak wavelength). This is not a fit.
+6. **Collect the metadata.** It stores all current settings for this sweep as a dict.
+
+The results of each sweep are appended to lists. When all sweeps are done, the lists are **stacked** into 3D arrays with `np.stack`. If the scope is not used or a reading fails, the program inserts a NaN array of the same shape instead, so the stack always works.
+
+### 3. Data format
+
+All arrays and metadata are saved together in a compressed NumPy file (`.npz`):
+
+| Key | Shape | Content |
+|---|---|---|
+| `spectra` | (sweeps, points, 3) | wavelength [nm], power [dBm], power [mW] |
+| `scope` | (sweeps, samples, 5) | time [s], CH1–CH4 [V] (channels not recorded = NaN) |
+| `peaks` | (sweeps, 3) | frequency [Hz], peak power [dBm], peak wavelength [nm] (FreqScan only) |
+| `metadata` | string | the metadata as JSON |
+
+**Metadata:** For every sweep, the metadata stores a timestamp, the sweep number, all OSA settings (resolution, integration, span, center wavelength, points, reference level, offset), generator frequency and pulse width, power supply voltage, fiber length, instrument, the scope channel names from the Settings tab, a note, and the units of all columns and parameters. A measurement with more than one sweep keeps one entry per sweep under `individual_sweeps`. The same metadata is also written to a `.json` file next to the `.npz`, so you can read it without Python.
+
+**Folders and file names:**
+
+```
+measurements/
+└── YYYYMMDD/
+    ├── Spectra/     0001_Spectra_HHMMSS.npz   + .json   (Single)
+    ├── FreqScan/    0001_FreqScan_HHMMSS.npz  + .json
+    ├── ParamScan/   ...
+    └── TimeScan/    ...
+```
+
+The running number counts up per day and mode.
+
+**Loading a measurement:**
+
+```python
+import json
+import numpy as np
+
+d = np.load("measurements/20250705/FreqScan/0001_FreqScan_153012.npz")
+spectra = d["spectra"]                      # (sweeps, points, 3)
+meta    = json.loads(str(d["metadata"]))
+
+wl, p_dbm = spectra[0, :, 0], spectra[0, :, 1]   # first sweep
+```
+
 ## Files
 
 | File | Content |
@@ -46,10 +110,6 @@ python main.py
 ```
 
 The IP addresses of the devices are set in the Settings tab and stored in `settings.json`.
-
-## Output
-
-Measurements are saved in the folder `measurements/` next to the program files as `.npz` (data) and `.json` (metadata).
 
 ## License
 
