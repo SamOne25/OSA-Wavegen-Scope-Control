@@ -100,16 +100,33 @@ wl, p_dbm = spectra[0, :, 0], spectra[0, :, 1]   # first sweep
 | `settings_tab.py` | settings tab: IP addresses, channel names, event log |
 | `helpers.py` | metadata, saving, frequency list, unit conversion |
 
-## Installation
+## Getting started
 
-Python 3.11 or newer and a VISA backend (e.g. NI-VISA or Keysight IO Libraries) are needed.
+1. Install Python 3.11 or newer and a VISA backend (e.g. NI-VISA or Keysight IO Libraries).
+2. Install the packages and start the program:
 
-```bash
-pip install -r requirements.txt
-python main.py
-```
+   ```bash
+   pip install -r requirements.txt
+   python main.py
+   ```
 
-The IP addresses of the devices are set in the Settings tab and stored in `settings.json`.
+3. Open the **Settings** tab and enter the IP addresses of your own OSA, function generator and oscilloscope. They are saved in `settings.json` and loaded again at the next start.
+4. In the **Measurement** tab, click **Connect all** (or click the LED of a single device). An LED turns green when its device is connected. In the **event log** in the Settings tab you can see every SCPI command that was sent and every answer, so you can check right away whether your devices understand the commands.
+5. Start with a **Single** sweep before you run a scan.
+
+## Using other devices
+
+The program was only tested with the three devices listed above (Anritsu MS9740A, Keysight 33500B, Tektronix DPO7354). Other models often use different SCPI commands. All commands are in `devices.py`:
+
+| Device | Where to find the commands |
+|---|---|
+| OSA | `OSAController._MAP_Q` (queries) and `_MAP_W` (write commands) |
+| Function generator | `WavegenController._MAP_Q` and `_MAP_W` |
+| Oscilloscope | directly in the methods of `ScopeController` (`connect`, `get_osc_waveform`, `init_parameters`) |
+
+For the OSA and the function generator you usually only need to change the command strings in the two dictionaries. The rest of the program uses the keys (e.g. `'central_wl'`, `'frequency'`), not the commands themselves.
+
+**Tip:** An AI assistant (e.g. Claude or ChatGPT) can adapt the commands for you. Give it `devices.py` and the SCPI programming manual of your device, and ask it to rewrite the commands for your model. Afterwards, test each command and check the answers in the event log.
 
 ## License
 
