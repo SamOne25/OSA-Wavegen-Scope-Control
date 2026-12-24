@@ -130,7 +130,7 @@ For the OSA and the function generator you usually only need to change the comma
 
 ## Acknowledgements
 
-Special thanks to **Dr. Bismarck Costa de Lima** for the great support at the beginning of this project, especially with connecting the instruments via PyVISA. Without this help, this program would probably not exist.
+Special thanks to **Dr. Bismarck Costa Lima** for providing example code for connecting the measurement instruments via PyVISA and for helping to debug the connection. Without this help, this program would probably not exist.
 
 ## License
 
