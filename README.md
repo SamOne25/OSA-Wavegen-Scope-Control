@@ -128,6 +128,10 @@ For the OSA and the function generator you usually only need to change the comma
 
 **Tip:** An AI assistant (e.g. Claude or ChatGPT) can adapt the commands for you. Give it `devices.py` and the SCPI programming manual of your device, and ask it to rewrite the commands for your model. Afterwards, test each command and check the answers in the event log.
 
+## Acknowledgements
+
+Special thanks to **Dr. Bismarck Costa de Lima** for the great support at the beginning of this project, especially with connecting the instruments via PyVISA. Without this help, this program would probably not exist.
+
 ## License
 
 [PolyForm Noncommercial 1.0.0](LICENSE): free to use, share and modify for any noncommercial purpose (personal, research, education). Commercial use and selling are not allowed.
