@@ -2,11 +2,16 @@
 
 (formerly AIO Control)
 
+> [!WARNING]
+> **This version contains known bugs. Please switch to the successor, the [Fiber Resonance Suite](https://github.com/SamOne25/fiber-resonance-suite).**
+>
+> If you run into problems, please let me know by [opening an issue](https://github.com/SamOne25/OSA-Wavegen-Scope-Control/issues).
+>
+> This program is a research prototype and is provided as is. The Fiber Resonance Suite combines measurement and analysis in one program. It is currently in beta: some of its newer functions have only been tested with simulated instruments so far.
+
 Measurement software that controls an optical spectrum analyzer, a function generator and an oscilloscope together over LAN, reads out their signals and saves them.
 
 It was written for the practical part of my master's thesis (EAH Jena) at the Pontifícia Universidade Católica do Rio de Janeiro (PUC-Rio), 2025. There it was used with a laser interrogator to measure fiber Bragg gratings (FBGs) in an optical fiber.
-
-> **Status:** This is a research prototype and still contains known bugs. It is provided as is. The successor is the [Fiber Resonance Suite](https://github.com/SamOne25/fiber-resonance-suite), which combines measurement and analysis in one program. It is currently in beta: some of its newer functions have only been tested with simulated instruments so far.
 
 ## Devices
 
